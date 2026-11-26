@@ -90,11 +90,7 @@ In Keil MDK, changing the microcontroller adds relevant software components for 
 
 The CMSIS-DAP firmware configuration file `DAP_config.h` provides the interface functions and configuration parameters for the hardware of the CMSIS-DAP debug unit. Refer to \ref DAP_ConfigIO_gr for detailed descriptions of available configuration options.
 
-The firmware also provides an optional cJTAG extension. Set `DAP_CJTAG` to `1` in the project configuration header to enable it; it can be enabled independently of `DAP_JTAG`, so a debug unit that only supports cJTAG does not need to provide the JTAG signals. The project must implement `PORT_CJTAG_SETUP` and the cJTAG backend functions declared in `DAP.h`. The template `DAP_config.h` supplies an empty `PORT_CJTAG_SETUP` hook.
-
-> **Note**
->  - The firmware only defines the cJTAG port, the `PORT_CJTAG_SETUP` hook, and the `CJTAG_*` backend entry points. The cJTAG link protocol itself is not implemented in the CMSIS-DAP firmware: it is probe specific and is executed by the probe inside `PORT_CJTAG_SETUP`, for example the OScan1 escape and connect sequence and the TAP.7 command level setup.
->  - The Connect port value and the Capabilities bit used by this extension are implementation-specific and are not part of the CMSIS-DAP v2.1.2 specification.
+The proposed OScan1 extension uses the existing JTAG port. Enable `DAP_JTAG` and `DAP_CJTAG`, add `Firmware/Source/CJTAG_DP.c` to the build, and implement `PORT_CJTAG_SETUP` and `PORT_JTAG_FORMAT` for the board. The DAP command layer selects the active format once for each JTAG operation. The common firmware uses TCK and bidirectional SWDIO for raw clocks, escape signaling and OScan1 encoding. The debugger supplies target selection, TAP.7 programming and recovery sequences. See `Firmware/Examples/HSlink-lite` for a board implementation.
 
 ## Enabling SWO trace {#dap_usart_swo}
 
